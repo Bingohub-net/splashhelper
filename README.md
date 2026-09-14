@@ -1,41 +1,54 @@
 # Splash Helper
 
-A client-side Fabric mod for creating and copying Hypixel SkyBlock and Dungeon
-splash messages.
+This is a Fabric 26.1 mod with features for splashers.
+
+Splash Helper is a client-side Hypixel SkyBlock mod with tools for selecting
+hubs and creating custom splash messages.
+
+![Hub Selector preview](docs/hub-selector-preview.png)
 
 ## Features
 
-- Creates `config/splashhelper/splashmessage.txt` automatically with a starter
-  template.
-- Lets you write a fully custom splash message template.
-- Supports template placeholders for the hub number, dungeon prefix, server
-  name, Minecraft username, and ping tags.
-- Detects the SkyBlock and Dungeon Hub Selector screens and parses their hub
-  information.
-- Highlights the single best eligible mega hub in the selector GUI, ignoring
-  `0/0` entries.
-- Warns about restarting hubs and mega hubs.
-- Copies a hub-specific splash message with `/splashhub <number>`.
+### Hub Selector
 
-## Commands
+- Finds and highlight the hub with the fewest players
+- Supports Hub and Dungeon hub
+- Warns about restarting hubs
+- Copies hub details for sharing
 
-- `/splashhub <number>` - Fill the template with the selected hub's details and
-  copy it to your clipboard. Open the Hub Selector first.
+### Splash message builder
 
-## Files
+- Create your own custom splash message with a template
+- Fill it with hub, server, username, dungeon, and ping details
+- Copy the completed message with `/splashhub <number>`
+- Open `splashmessage.txt` or its containing folder with `/splashmessage`
 
-- `config/splashhelper/splashmessage.txt` - Your editable splash message
-  template.
+## Installation
 
-## Requirements
+1. Install Minecraft `26.1.2`, Fabric Loader, Fabric API, and Java `25`.
+2. Put the built jar in your Fabric `mods` folder.
+3. Open the Hypixel Hub Selector and run `/splashhub <number>`.
 
-- Minecraft `26.1`
-- Fabric Loader `0.19.0` or newer
-- Fabric API
-- Java `25` or newer
+## Configuration
 
-## Building
+The mod creates this template automatically:
 
-```sh
-./gradlew build
+```text
+.minecraft/config/splashhelper/splashmessage.txt
+```
+
+Edit the file to customize the generated message. Supported placeholders are
+`{hub}`, `{dungeon?}`, `{server}`, `{username}`, `{bbping}`, `{bscping}`,
+`{spaping}`, `{iodping}`, and `{jbaping}`.
+
+## Project structure
+
+```text
+.
+├── src/main/java/com/splashhelper/  # Mod source code
+├── src/main/resources/               # Fabric metadata and assets
+├── docs/                             # Documentation images
+├── build.gradle                      # Gradle build configuration
+├── gradle.properties                 # Project versions and settings
+└── settings.gradle                   # Gradle project settings
 ```

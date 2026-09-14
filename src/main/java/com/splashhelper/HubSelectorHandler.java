@@ -9,7 +9,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 
 import java.io.IOException;
@@ -49,8 +48,6 @@ public class HubSelectorHandler {
 		28, 29, 30, 31, 32, 33, 34,
 		37, 38, 39, 40, 41, 42, 43
 	};
-	private static final ItemStack BEST_HUB_MARKER = new ItemStack(Items.LIME_CONCRETE);
-
 	private final Path splashFile;
 
 	private boolean inHubSelector = false;
@@ -149,11 +146,10 @@ public class HubSelectorHandler {
 		}
 		var slot = screen.getMenu().getSlot(bestHub.slotIndex);
 		int left = (screen.width - 176) / 2;
-		int top = (screen.height - 166) / 2;
-		int itemX = left + slot.x + 1;
-		int itemY = top + slot.y + 1;
-		graphics.fill(itemX, itemY, itemX + 16, itemY + 16, 0xFF202020);
-		graphics.item(BEST_HUB_MARKER, itemX, itemY);
+		int top = (screen.height - 222) / 2;
+		int itemX = left + slot.x;
+		int itemY = top + slot.y;
+		graphics.fill(itemX, itemY, itemX + 16, itemY + 16, 0x803399FF);
 	}
 
 	private Hub parseHub(ItemStack stack, int slotIndex) {

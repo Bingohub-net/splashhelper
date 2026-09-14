@@ -4,7 +4,10 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
+import java.awt.Desktop;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,11 +38,16 @@ public class SplashHelperClient implements ClientModInitializer {
 		ensureSplashFileExists();
 		HubSelectorHandler hubSelectorHandler = new HubSelectorHandler(splashFile);
 
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
 			dispatcher.register(ClientCommands.literal("splashhub")
 				.then(ClientCommands.argument("number", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
 					.executes(context -> hubSelectorHandler.copySplashMessage(
-						Integer.toString(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "number")))))));
+						Integer.toString(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "number"))))));
+			dispatcher.register(ClientCommands.literal("splashmessage")
+					.executes(context -> openSplashFile()));
+			dispatcher.register(ClientCommands.literal("splashfile")
+				.executes(context -> openSplashFile()));
+		});
 
 		hubSelectorHandler.register();
 	}
@@ -59,5 +67,33 @@ public class SplashHelperClient implements ClientModInitializer {
 		} catch (IOException e) {
 			throw new RuntimeException("Splash Helper: could not create " + splashFile, e);
 		}
+	}
+
+	private int openSplashFile() {
+		try {
+			ensureSplashFileExists();
+			if (Files.isRegularFile(splashFile) && Desktop.isDesktopSupported()) {
+				Desktop desktop = Desktop.getDesktop();
+				if (desktop.isSupported(Desktop.Action.OPEN)) {
+					try {
+						desktop.open(splashFile.toFile());
+						return 1;
+					} catch (IOException | UnsupportedOperationException ignored) {
+					}
+				}
+			}
+
+			Path parent = splashFile.toAbsolutePath().getParent();
+			if (parent != null && Desktop.isDesktopSupported()
+				&& Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+				Desktop.getDesktop().open(parent.toFile());
+				return 1;
+			}
+		} catch (IOException | UnsupportedOperationException ignored) {
+		}
+
+		Minecraft.getInstance().gui.getChat().addClientSystemMessage(
+			Component.literal("§cSplash Helper couldn't open splashmessage.txt or its folder."));
+		return 0;
 	}
 }
