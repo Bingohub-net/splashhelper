@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: ["main"]
+    tags: ["v*.*.*"]
     paths-ignore:
       - "**.md"
   pull_request:
@@ -11,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -39,3 +40,12 @@ jobs:
           name: splashhelper
           path: build/libs/
           if-no-files-found: error
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            build/libs/splashhelper-*.jar
+            !build/libs/*-sources.jar
