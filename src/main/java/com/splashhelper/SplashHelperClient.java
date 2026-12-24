@@ -10,7 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.awt.Desktop;
 import java.io.IOException;
@@ -44,7 +44,7 @@ public class SplashHelperClient implements ClientModInitializer {
 		HubSelectorHandler hubSelectorHandler = new HubSelectorHandler(splashFile);
 
 		KeyMapping.Category category = KeyMapping.Category.register(
-			ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"));
+			Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 		KeyMapping partyMessageKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"key.splashhelper.party_message",
 			InputConstants.Type.KEYBOARD,
@@ -111,7 +111,7 @@ public class SplashHelperClient implements ClientModInitializer {
 		} catch (IOException | UnsupportedOperationException ignored) {
 		}
 
-		Minecraft.getInstance().gui.getChat().addClientSystemMessage(
+		Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(
 			Component.literal("§cSplash Helper couldn't open splashmessage.txt or its folder."));
 		return 0;
 	}

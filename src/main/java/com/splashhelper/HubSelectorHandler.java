@@ -203,7 +203,7 @@ public class HubSelectorHandler {
 			return 0;
 		}
 
-		if (client.screen instanceof AbstractContainerScreen<?> containerScreen
+		if (client.gui.screen() instanceof AbstractContainerScreen<?> containerScreen
 			&& isHubSelector(containerScreen)) {
 			refreshHubs(containerScreen);
 		}
@@ -284,7 +284,7 @@ public class HubSelectorHandler {
 	private void chat(String legacyText) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.gui != null) {
-			client.gui.getChat().addClientSystemMessage(Component.literal(legacyText));
+			client.gui.hud.getChat().addClientSystemMessage(Component.literal(legacyText));
 		}
 	}
 
