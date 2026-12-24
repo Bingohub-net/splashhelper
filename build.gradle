@@ -1,5 +1,5 @@
 plugins {
-	id "net.fabricmc.fabric-loom" version "1.15-SNAPSHOT"
+	id "net.fabricmc.fabric-loom" version "1.17-SNAPSHOT"
 	id "maven-publish"
 }
 
@@ -15,12 +15,12 @@ repositories {
 }
 
 loom {
-	// Minecraft 26.1.2 ships unobfuscated, so there is no mappings artifact
+	// Minecraft 26.3 ships unobfuscated, so there is no mappings artifact
 	// and no remapping step - Loom just compiles straight against the game.
 }
 
 dependencies {
-	// Minecraft 26.1.2 is unobfuscated - do NOT add a "mappings" dependency.
+	// Minecraft 26.3 is unobfuscated - do NOT add a "mappings" dependency.
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 
 	// On 26.1+ the "mod*" configurations (modImplementation, modApi, etc.)

@@ -1,11 +1,16 @@
 package com.splashhelper;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import java.awt.Desktop;
 import java.io.IOException;
@@ -37,6 +42,20 @@ public class SplashHelperClient implements ClientModInitializer {
 
 		ensureSplashFileExists();
 		HubSelectorHandler hubSelectorHandler = new HubSelectorHandler(splashFile);
+
+		KeyMapping.Category category = KeyMapping.Category.register(
+			ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"));
+		KeyMapping partyMessageKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+			"key.splashhelper.party_message",
+			InputConstants.Type.KEYBOARD,
+			InputConstants.KEY_H,
+			category
+		));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			while (partyMessageKey.consumeClick()) {
+				hubSelectorHandler.sendPartyHubMessage();
+			}
+		});
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
 			dispatcher.register(ClientCommands.literal("splashhub")

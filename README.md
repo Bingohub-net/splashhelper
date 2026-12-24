@@ -1,6 +1,6 @@
 # Splash Helper
 
-This is a Fabric 26.1 mod with features for splashers.
+This is a Fabric 26.3 mod with features for splashers.
 
 Splash Helper is a client-side Hypixel SkyBlock mod with tools for selecting
 hubs and creating custom splash messages.
@@ -14,7 +14,9 @@ hubs and creating custom splash messages.
 - Finds and highlight the hub with the fewest players
 - Supports Hub and Dungeon hub
 - Warns about restarting hubs
-- Copies hub details for sharing
+- Clicking a hub copies its splash message to the clipboard
+- Press **H** to send the selected hub to `bingoparty` (`/msg bingoparty !p hub <number> (<server>)`)
+- The party-message keybind can be changed in Minecraft's Controls settings
 
 ### Splash message builder
 
@@ -25,9 +27,10 @@ hubs and creating custom splash messages.
 
 ## Installation
 
-1. Install Minecraft `26.1.2`, Fabric Loader, Fabric API, and Java `25`.
+1. Install Minecraft `26.3`, Fabric Loader, Fabric API, and Java `25`.
 2. Put the built jar in your Fabric `mods` folder.
-3. Open the Hypixel Hub Selector and run `/splashhub <number>`.
+3. Open the Hypixel Hub Selector and click a hub to copy its splash message, or run `/splashhub <number>`.
+4. Click a hub to select it, then press **H** to send its details to the party.
 
 ## Configuration
 

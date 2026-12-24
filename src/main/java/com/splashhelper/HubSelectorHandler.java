@@ -2,6 +2,7 @@ package com.splashhelper;
 
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -26,7 +27,8 @@ import java.util.regex.Pattern;
  * SkyBlock/Dungeon Hub Selector GUI, parses the hub list, displays the emptiest
  * hub(s), and warns about restarting/mega hubs. The /splashhub command fills
  * out the splashmessage.txt template for a parsed hub and copies it to the
- * clipboard.
+ * clipboard. Clicking a hub does the same, and the selected hub can be shared
+ * with the party using a keybind.
  */
 public class HubSelectorHandler {
 
@@ -53,6 +55,7 @@ public class HubSelectorHandler {
 	private boolean inHubSelector = false;
 	private List<Hub> hubs = new ArrayList<>();
 	private List<Hub> bestHubs = new ArrayList<>();
+	private Hub selectedHub;
 
 	public HubSelectorHandler(Path splashFile) {
 		this.splashFile = splashFile;
@@ -72,6 +75,13 @@ public class HubSelectorHandler {
 			}
 
 			refreshHubs(containerScreen);
+			ScreenMouseEvents.afterMouseClick(screen).register((clickedScreen, click, consumed) -> {
+				if (click.button() == 0 && clickedScreen instanceof AbstractContainerScreen<?> clickedContainer
+					&& isHubSelector(clickedContainer)) {
+					selectHubAt(clickedContainer, click.x(), click.y());
+				}
+				return false;
+			});
 			ScreenEvents.afterExtract(screen).register((renderedScreen, graphics, mouseX, mouseY, tickProgress) -> {
 				if (renderedScreen instanceof AbstractContainerScreen<?> updatedScreen && inHubSelector) {
 					highlightBestHub(updatedScreen, graphics);
@@ -204,6 +214,41 @@ public class HubSelectorHandler {
 			return 0;
 		}
 
+		selectedHub = hub;
+		return copySplashMessage(hub, client);
+	}
+
+	public void sendPartyHubMessage() {
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null || client.player.connection == null) {
+			return;
+		}
+		if (selectedHub == null) {
+			chat("§cSplash Helper hasn't selected a hub yet. Click a hub in the Hub Selector first.");
+			return;
+		}
+		client.player.connection.sendCommand("msg bingoparty !p hub " + selectedHub.number
+			+ " (" + selectedHub.serverName + ")");
+		chat("§aSent party message for Hub " + selectedHub.number + " (" + selectedHub.serverName + ").");
+	}
+
+	private void selectHubAt(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
+		refreshHubs(screen);
+		int left = (screen.width - 176) / 2;
+		int top = (screen.height - 222) / 2;
+		for (Hub hub : hubs) {
+			var slot = screen.getMenu().getSlot(hub.slotIndex);
+			int itemX = left + slot.x;
+			int itemY = top + slot.y;
+			if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= itemY && mouseY < itemY + 16) {
+				selectedHub = hub;
+				copySplashMessage(hub, Minecraft.getInstance());
+				return;
+			}
+		}
+	}
+
+	private int copySplashMessage(Hub hub, Minecraft client) {
 		String template;
 		try {
 			ensureSplashFileExists();
