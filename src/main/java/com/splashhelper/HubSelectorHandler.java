@@ -40,8 +40,10 @@ public class HubSelectorHandler {
 		Pattern.compile("Players: (\\d{1,2})/(\\d{1,2})");
 	private static final Pattern SERVER_PATTERN =
 		Pattern.compile("^(?:§[0-9a-fk-or])*Server: (.*)$");
-	private static final Pattern MEGA_JOIN_PATTERN =
-			Pattern.compile("^Request join for Hub (.*)\\.\\.\\.$");
+	private static final Pattern REQUEST_JOIN_PATTERN =
+			Pattern.compile("^Request join for Hub #(\\d{1,2}) \\(([^)]+)\\)\\.\\.\\.$");
+	private static final Pattern SERVER_JOIN_PATTERN =
+			Pattern.compile("^Sending to server ([^ ]+)\\.\\.\\.$");
 
 	// Slot indices (into the menu's slot list) where hub entries appear in the selector GUI.
 	private static final int[] HUB_SLOTS = {
@@ -97,9 +99,27 @@ public class HubSelectorHandler {
 		});
 
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-			Matcher match = MEGA_JOIN_PATTERN.matcher(message.getString());
-			if (match.matches() && match.group(1).toLowerCase(Locale.ROOT).startsWith("mega")) {
-				chat("§aYou're warping into a mega hub! (" + match.group(1) + ")");
+			String text = message.getString();
+			Matcher requestMatch = REQUEST_JOIN_PATTERN.matcher(text);
+			if (requestMatch.matches()) {
+				String number = requestMatch.group(1);
+				String serverName = requestMatch.group(2);
+				Hub hub = hubs.stream()
+					.filter(candidate -> candidate.number.equals(number)
+						&& candidate.serverName.equals(serverName))
+					.findFirst()
+					.orElse(new Hub("a", "SkyBlock", number, serverName, 0, 0, -1));
+				selectedHub = hub;
+				copySplashMessage(hub, Minecraft.getInstance());
+				chat("§aYou're warping into Hub " + number + " (" + serverName + ").");
+				return;
+			}
+
+			Matcher serverMatch = SERVER_JOIN_PATTERN.matcher(text);
+			if (serverMatch.matches() && selectedHub != null) {
+				String serverName = serverMatch.group(1);
+				selectedHub = new Hub(selectedHub.colour, selectedHub.area, selectedHub.number,
+					serverName, selectedHub.players, selectedHub.maxPlayers, selectedHub.slotIndex);
 			}
 		});
 	}
@@ -209,6 +229,9 @@ public class HubSelectorHandler {
 		}
 
 		Hub hub = hubs.stream().filter(candidate -> candidate.number.equals(number)).findFirst().orElse(null);
+		if (hub == null && selectedHub != null && selectedHub.number.equals(number)) {
+			hub = selectedHub;
+		}
 		if (hub == null) {
 			chat("§cSplash Helper doesn't know hub " + number + ". Open the Hub Selector first.");
 			return 0;
